@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>สรุปยอดขายประจำเดือน พฤษภาคม 2569</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;600;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14171f; --paper:#f6f4ee; --card:#ffffff;
+  --line:#e3ded2; --mut:#6b7180;
+  --teal:#0f6e63; --teal-d:#0a4a43;
+  --amber:#e08a1e; --red:#c8442b; --green:#1f8a4c;
+  --shopee:#ee4d2d; --lazada:#7b1fa2; --fb:#1877f2;
+  --shadow:0 1px 3px rgba(20,23,31,.06),0 8px 30px rgba(20,23,31,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'IBM Plex Sans Thai',sans-serif;
+  background:var(--paper); color:var(--ink);
+  -webkit-font-smoothing:antialiased; overflow:hidden;
+}
+.num{font-family:'Space Grotesk',sans-serif;font-variant-numeric:tabular-nums}
+
+/* ---- deck shell ---- */
+#deck{height:100vh;width:100vw;position:relative}
+.slide{
+  position:absolute;inset:0;
+  display:none;flex-direction:column;
+  padding:clamp(20px,4vw,56px) clamp(20px,5vw,72px);
+  opacity:0;transform:translateY(14px);
+  transition:opacity .45s ease,transform .45s ease;
+  overflow-y:auto;
+}
+.slide.active{display:flex;opacity:1;transform:none}
+.slide-inner{width:100%;max-width:1180px;margin:0 auto;flex:1;display:flex;flex-direction:column;justify-content:center}
+
+/* ---- eyebrow / titles ---- */
+.eyebrow{
+  font-family:'Space Grotesk',sans-serif;font-weight:500;
+  letter-spacing:.18em;text-transform:uppercase;
+  font-size:.72rem;color:var(--teal);margin-bottom:14px;
+  display:flex;align-items:center;gap:10px;
+}
+.eyebrow::before{content:"";width:26px;height:2px;background:var(--teal)}
+h1{font-family:'Sarabun',sans-serif;font-weight:800;line-height:1.05;
+  font-size:clamp(2rem,5.2vw,3.9rem);letter-spacing:-.01em}
+h2{font-family:'Sarabun',sans-serif;font-weight:800;
+  font-size:clamp(1.5rem,3.4vw,2.5rem);line-height:1.1;margin-bottom:6px}
+.sub{color:var(--mut);font-size:clamp(.95rem,1.5vw,1.15rem);margin-top:14px;max-width:60ch;line-height:1.6}
+
+/* ---- cover ---- */
+.cover{justify-content:center}
+.cover .badge{display:inline-flex;align-items:center;gap:8px;background:#fff;
+  border:1px solid var(--line);border-radius:999px;padding:7px 16px;font-size:.85rem;
+  color:var(--mut);box-shadow:var(--shadow);margin-bottom:28px;width:max-content}
+.cover .dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.cover-stats{display:flex;flex-wrap:wrap;gap:14px;margin-top:38px}
+.cover-stat{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:18px 22px;box-shadow:var(--shadow);min-width:160px}
+.cover-stat .v{font-family:'Space Grotesk';font-weight:700;font-size:1.7rem;line-height:1}
+.cover-stat .l{color:var(--mut);font-size:.82rem;margin-top:6px}
+
+/* ---- generic grid cards ---- */
+.grid{display:grid;gap:16px}
+.cols-3{grid-template-columns:repeat(3,1fr)}
+.cols-2{grid-template-columns:repeat(2,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:22px;box-shadow:var(--shadow)}
+.card h3{font-size:1.05rem;font-weight:700;margin-bottom:4px}
+
+/* platform color chips */
+.chip{display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:.8rem;
+  padding:4px 11px;border-radius:999px;color:#fff}
+.chip.sh{background:var(--shopee)} .chip.lz{background:var(--lazada)} .chip.fb{background:var(--fb)}
+
+/* ---- KPI ring ---- */
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:8px}
+.kpi{position:relative;background:var(--card);border:1px solid var(--line);
+  border-radius:18px;padding:22px;box-shadow:var(--shadow);text-align:center}
+.kpi .plat{font-weight:700;font-size:.95rem;margin-bottom:14px}
+.ring{width:118px;height:118px;margin:0 auto 12px}
+.kpi .big{font-family:'Space Grotesk';font-weight:700;font-size:1.05rem;margin-top:2px}
+.kpi .sales{color:var(--mut);font-size:.8rem;margin-top:8px}
+.pass{color:var(--green);font-weight:600} .fail{color:var(--red);font-weight:600}
+
+/* ---- tables ---- */
+.tbl-wrap{background:var(--card);border:1px solid var(--line);border-radius:16px;
+  overflow:hidden;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;font-size:.86rem}
+th,td{padding:10px 14px;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{background:#fbfaf6;font-weight:600;color:var(--mut);font-size:.74rem;
+  letter-spacing:.04em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+tbody tr+tr td{border-top:1px solid var(--line)}
+tbody tr:hover td{background:#fbfaf6}
+.bar-cell{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+.bar{height:8px;border-radius:4px;background:var(--teal);max-width:120px}
+.flag{display:inline-block;font-size:.7rem;font-weight:700;padding:2px 8px;
+  border-radius:6px;background:#fdecea;color:var(--red)}
+.ok{background:#e9f6ee;color:var(--green)}
+
+/* ---- ranking bars ---- */
+.rank{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.rank-row{display:grid;grid-template-columns:120px 1fr auto;align-items:center;gap:14px}
+.rank-row .nm{font-weight:600;font-size:.92rem}
+.rbar{height:30px;border-radius:8px;display:flex;align-items:center;justify-content:flex-end;
+  padding:0 10px;color:#fff;font-family:'Space Grotesk';font-weight:700;font-size:.82rem;
+  min-width:42px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+
+/* ---- fee breakdown ---- */
+.fee-card{background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:24px;box-shadow:var(--shadow)}
+.fee-line{display:flex;justify-content:space-between;align-items:center;
+  padding:11px 0;border-bottom:1px dashed var(--line)}
+.fee-line:last-child{border-bottom:none}
+.fee-line .pct{font-family:'Space Grotesk';font-weight:700}
+.fee-total{display:flex;justify-content:space-between;margin-top:14px;padding-top:14px;
+  border-top:2px solid var(--ink);font-weight:700;font-size:1.05rem}
+.waterfall{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.wf{display:flex;align-items:center;gap:12px}
+.wf .lbl{width:130px;font-size:.85rem;color:var(--mut)}
+.wf .track{flex:1;height:26px;background:#f0ede4;border-radius:7px;overflow:hidden;position:relative}
+.wf .fill{height:100%;border-radius:7px;display:flex;align-items:center;padding:0 10px;
+  color:#fff;font-family:'Space Grotesk';font-weight:700;font-size:.78rem}
+
+/* ---- tips ---- */
+.tip{display:flex;gap:14px;align-items:flex-start;background:var(--card);
+  border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;
+  padding:16px 18px;box-shadow:var(--shadow)}
+.tip .ic{font-family:'Space Grotesk';font-weight:700;color:var(--teal);font-size:1.1rem;flex:none}
+.tip h4{font-size:.98rem;margin-bottom:3px}
+.tip p{color:var(--mut);font-size:.88rem;line-height:1.5}
+
+/* ---- target progress bars ---- */
+.tgt{display:flex;align-items:center;gap:14px;margin:9px 0}
+.tgt .nm{width:120px;font-weight:600;font-size:.92rem;flex:none}
+.tgt .track{flex:1;height:34px;background:#f0ede4;border-radius:9px;overflow:hidden;position:relative}
+.tgt .fill{height:100%;border-radius:9px;display:flex;align-items:center;padding:0 12px;
+  color:#fff;font-family:'Space Grotesk';font-weight:700;font-size:.85rem;
+  min-width:46px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.tgt .meta{width:200px;flex:none;font-size:.82rem;color:var(--mut);text-align:right}
+.tgt .meta b{font-family:'Space Grotesk';color:var(--ink)}
+.bigpct{font-family:'Space Grotesk';font-weight:700;line-height:1}
+.hero-tgt{display:flex;align-items:center;gap:24px;background:var(--card);
+  border:1px solid var(--line);border-radius:18px;padding:22px 26px;box-shadow:var(--shadow);margin-bottom:8px}
+.hero-tgt .track{flex:1;height:46px;background:#f0ede4;border-radius:11px;overflow:hidden}
+.hero-tgt .fill{height:100%;border-radius:11px;display:flex;align-items:center;padding:0 16px;
+  color:#fff;font-family:'Space Grotesk';font-weight:700;font-size:1rem;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+
+/* ---- nav ---- */
+.nav{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.9);
+  backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;
+  padding:7px 10px;box-shadow:var(--shadow);z-index:50}
+.nav button{border:none;background:transparent;cursor:pointer;width:34px;height:34px;
+  border-radius:50%;font-size:1rem;color:var(--ink);display:flex;align-items:center;justify-content:center}
+.nav button:hover{background:var(--paper)}
+.nav .count{font-family:'Space Grotesk';font-weight:700;font-size:.85rem;
+  padding:0 8px;color:var(--mut);min-width:56px;text-align:center}
+.progress{position:fixed;top:0;left:0;height:3px;background:var(--teal);z-index:60;transition:width .4s}
+.dots{position:fixed;right:20px;top:50%;transform:translateY(-50%);display:flex;
+  flex-direction:column;gap:9px;z-index:50}
+.dots span{width:8px;height:8px;border-radius:50%;background:var(--line);cursor:pointer;transition:.3s}
+.dots span.on{background:var(--teal);transform:scale(1.35)}
+.slide-no{position:fixed;bottom:26px;right:26px;font-family:'Space Grotesk';
+  font-weight:700;color:var(--mut);font-size:.8rem;z-index:40}
+.hint{position:fixed;bottom:26px;left:26px;color:var(--mut);font-size:.78rem;z-index:40}
+
+@media(max-width:820px){
+  .cols-3,.cols-2,.kpi-row{grid-template-columns:1fr}
+  .rank-row{grid-template-columns:90px 1fr auto}
+  .dots{display:none}
+  .slide{padding:20px 18px 90px}
+  table{font-size:.78rem}
+  th,td{padding:8px 9px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="progress" id="prog"></div>
+<div class="dots" id="dots"></div>
+<div id="deck"></div>
+
+<div class="nav">
+  <button id="prev" aria-label="ก่อนหน้า">‹</button>
+  <span class="count"><span id="cur">1</span> / <span id="tot">1</span></span>
+  <button id="next" aria-label="ถัดไป">›</button>
+</div>
+<div class="slide-no" id="sno"></div>
+<div class="hint">ใช้ปุ่ม ← → หรือคลิกเพื่อเลื่อนสไลด์</div>
+
+<script>
+const DATA = [{"name": "ร้อยเอ็ด", "staff": [{"name": "พี่ทิว", "sh": {"ads": 112426.4, "sales": 653423.0, "adspct": 17.205761046060513, "fee": 187405.0, "feepct": 28.680502522868036}, "lz": {"ads": 26536.0, "sales": 184977.0, "adspct": 14.345567286743757, "fee": 66311.85, "feepct": 35.848700108662165}, "fb": {"ads": null, "sales": 2600.0, "adspct": 0.0}}, {"name": "ปุ๊กปิ๊ก", "sh": {"ads": 4967.86, "sales": 18572.0, "adspct": 26.749192332543615, "fee": 4508.0, "feepct": 24.273099289252638}, "lz": {"ads": 10271.96, "sales": 34941.14, "adspct": 29.397896004537916, "fee": 10304.45, "feepct": 29.490880950077763}, "fb": {"ads": 39384.18, "sales": 121140.0, "adspct": 32.511292719167905}}, {"name": "ขวัญ", "sh": {"ads": 12534.26, "sales": 75571.0, "adspct": 16.586071376586258, "fee": 18761.0, "feepct": 24.825660637016846}, "lz": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "fb": {"ads": 30844.93, "sales": 116525.0, "adspct": 26.47065436601588}}, {"name": "แนนนี่", "sh": {"ads": 6358.86, "sales": 56833.0, "adspct": 11.18867559340524, "fee": 12954.0, "feepct": 22.793095560677777}, "lz": {"ads": null, "sales": 1244.0, "adspct": 0.0, "fee": 1238.21, "feepct": 99.53456591639872}, "fb": {"ads": 22117.82, "sales": 42165.0, "adspct": 52.45540139926479}}, {"name": "โอ", "sh": {"ads": 4738.53, "sales": 52953.0, "adspct": 8.948558155345305, "fee": 16067.0, "feepct": 30.34200139746568}, "lz": {"ads": null, "sales": 948.0, "adspct": 0.0, "fee": 954.43, "feepct": 100.6782700421941}, "fb": {"ads": 16841.63, "sales": 59404.0, "adspct": 28.351003299441118}}, {"name": "อั้ม", "sh": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "lz": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "fb": {"ads": 30844.69, "sales": 109664.0, "adspct": 28.126541070907496}}, {"name": "น้ำ", "sh": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "lz": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "fb": {"ads": 7237.85, "sales": 2450.0, "adspct": 295.4224489795918}}, {"name": "น้ำฝน", "sh": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "lz": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "fb": {"ads": 6398.04, "sales": 14410.0, "adspct": 44.4}}], "total": {"sh": {"ads": 141025.90999999997, "sales": 857352.0, "adspct": 16.449009275070214, "fee": 239695.0, "feepct": 27.957595013483377}, "lz": {"ads": 36807.96, "sales": 222110.14, "adspct": 16.571940389574287, "fee": 78808.94, "feepct": 35.481919015493844}, "fb": {"ads": 153669.14, "sales": 468358.0, "adspct": 32.81018793316225}}}, {"name": "อุบล", "staff": [{"name": "เฟิน", "sh": {"ads": 18954.31, "sales": 192764.0, "adspct": 9.832909671930445, "fee": 51148.0, "feepct": 26.534000124504576}, "lz": {"ads": 0.0, "sales": 0.0, "adspct": null, "fee": 0.0, "feepct": null}, "fb": {"ads": 9205.46, "sales": 36350.0, "adspct": 25.324511691884453}}, {"name": "วิว", "sh": {"ads": 16126.4, "sales": 112800.0, "adspct": 14.296453900709219, "fee": 38610.0, "feepct": 34.22872340425532}, "lz": {"ads": 0.0, "sales": 0.0, "adspct": null, "fee": 0.0, "feepct": null}, "fb": {"ads": 9235.37, "sales": 12560.0, "adspct": 73.53001592356688}}, {"name": "โม", "sh": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "lz": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "fb": {"ads": null, "sales": 2780.0, "adspct": 0.0}}, {"name": "เกรซ", "sh": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "lz": {"ads": 2568.0, "sales": 995.0, "adspct": 38.746105919003114, "fee": null, "feepct": 0.0}, "fb": {"ads": 1464.75, "sales": 4624.0, "adspct": 31.677119377162633}}, {"name": "อุ้ม", "sh": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "lz": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "fb": {"ads": 1302.02, "sales": 6900.0, "adspct": 18.869855072463768}}], "total": {"sh": {"ads": 35080.71, "sales": 305564.0, "adspct": 11.480642353156785, "fee": 89758.0, "feepct": 29.374533649251877}, "lz": {"ads": 2568.0, "sales": 995.0, "adspct": 38.746105919003114, "fee": 0.0, "feepct": 0.0}, "fb": {"ads": 21207.600000000002, "sales": 63214.0, "adspct": 33.54889739614643}}}, {"name": "กาฬสินธุ์", "staff": [{"name": "จ๋า", "sh": {"ads": 15285.7, "sales": 95472.0, "adspct": 16.0106628121334, "fee": 26239.0, "feepct": 27.483450645215353}, "lz": {"ads": 6312.99, "sales": 60356.84, "adspct": 10.459444198867933, "fee": 13852.58, "feepct": 22.951135281436205}, "fb": {"ads": 9092.09, "sales": 24726.0, "adspct": 36.77137426191054}}, {"name": "พริ้ม", "sh": {"ads": 29960.0, "sales": 199078.0, "adspct": 15.04937763087835, "fee": 64244.0, "feepct": 32.27076824159374}, "lz": {"ads": 19183.6, "sales": 73327.0, "adspct": 26.161713966206168, "fee": 26470.31, "feepct": 36.09899491319705}, "fb": {"ads": 7939.44, "sales": 11250.0, "adspct": 70.57279999999999}}, {"name": "มีมี่", "sh": {"ads": 35845.0, "sales": 291438.0, "adspct": 12.29935698158785, "fee": 80758.0, "feepct": 27.710181925486726}, "lz": {"ads": 33170.0, "sales": 234187.98, "adspct": 14.163835394113736, "fee": 59317.21, "feepct": 25.328887503107545}, "fb": {"ads": null, "sales": null, "adspct": null}}, {"name": "นุ๊กเกอร์", "sh": {"ads": 10990.43, "sales": 83317.0, "adspct": 13.191101455885354, "fee": 18727.0, "feepct": 22.47680545386896}, "lz": {"ads": 4585.71, "sales": 22184.25, "adspct": 20.671016599614592, "fee": 6780.84, "feepct": 30.566009669021945}, "fb": {"ads": 11088.24, "sales": 74097.0, "adspct": 14.964492489574477}}], "total": {"sh": {"ads": 92081.13, "sales": 669305.0, "adspct": 13.757723310000673, "fee": 189968.0, "feepct": 28.382874773085515}, "lz": {"ads": 63252.299999999996, "sales": 390056.07, "adspct": 16.216207069922024, "fee": 106420.94, "feepct": 27.283497985302475}, "fb": {"ads": 28119.769999999997, "sales": 110073.0, "adspct": 25.546473703814737}}}, {"name": "ขอนแก่น", "staff": [{"name": "วาสนา", "sh": {"ads": 14322.69, "sales": 88872.4, "adspct": 16.116015770925507, "fee": 24674.0, "feepct": 27.763400110720543}, "lz": {"ads": null, "sales": 2847.0, "adspct": 0.0, "fee": 7004.95, "feepct": 246.04671584123636}, "fb": {"ads": 39956.36, "sales": 115860.6, "adspct": 34.48658128820324}}, {"name": "นุ่น", "sh": {"ads": 9477.16, "sales": 39502.0, "adspct": 23.99159536226014, "fee": 9220.0, "feepct": 23.340590349855702}, "lz": {"ads": null, "sales": 1812.86, "adspct": 0.0, "fee": null, "feepct": 0.0}, "fb": {"ads": 17036.32, "sales": 43060.0, "adspct": 39.56414305620065}}, {"name": "อ้อม", "sh": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "lz": {"ads": 1375.71, "sales": 8939.0, "adspct": 15.389976507439313, "fee": null, "feepct": 0.0}, "fb": {"ads": 8484.4, "sales": 12610.0, "adspct": 67.28310864393339}}], "total": {"sh": {"ads": 23799.85, "sales": 128374.4, "adspct": 18.53940505272079, "fee": 33894.0, "feepct": 26.402460303611935}, "lz": {"ads": 1375.71, "sales": 13598.86, "adspct": 10.116362695108267, "fee": 7004.95, "feepct": 51.511303153352564}, "fb": {"ads": 65477.08, "sales": 171530.6, "adspct": 38.17224448582352}}}, {"name": "มุกดาหาร", "staff": [{"name": "แพร", "sh": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "lz": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "fb": {"ads": 4533.13, "sales": 7490.0, "adspct": 60.52242990654205}}, {"name": "ตุ๊กตา", "sh": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "lz": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "fb": {"ads": 2630.33, "sales": 665.0, "adspct": 395.53834586466166}}, {"name": "บีม", "sh": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "lz": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "fb": {"ads": 5115.11, "sales": 2460.0, "adspct": 207.9313008130081}}, {"name": "ปลา", "sh": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "lz": {"ads": null, "sales": 3013.59, "adspct": 0.0, "fee": null, "feepct": 0.0}, "fb": {"ads": 14055.74, "sales": 17100.0, "adspct": 82.19730994152047}}, {"name": "ฝน", "sh": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "lz": {"ads": null, "sales": 421.2, "adspct": 0.0, "fee": null, "feepct": 0.0}, "fb": {"ads": 10908.19, "sales": 22980.0, "adspct": 47.46818973020018}}], "total": {"sh": {"ads": 0.0, "sales": 0.0, "adspct": null, "fee": 0.0, "feepct": null}, "lz": {"ads": 0.0, "sales": 3434.79, "adspct": 0.0, "fee": 0.0, "feepct": 0.0}, "fb": {"ads": 37242.5, "sales": 50695.0, "adspct": 73.46385245093204}}}, {"name": "สกลนคร", "staff": [{"name": "มุก", "sh": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "lz": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "fb": {"ads": 8695.08, "sales": 47855.0, "adspct": 18.16963744645283}}, {"name": "ปลา", "sh": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "lz": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "fb": {"ads": 9108.96, "sales": 34137.0, "adspct": 26.68353985411723}}, {"name": "อุ๋มอิ๋ม", "sh": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "lz": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "fb": {"ads": 422.06, "sales": 430.0, "adspct": 98.15348837209302}}], "total": {"sh": {"ads": 0.0, "sales": 0.0, "adspct": null, "fee": 0.0, "feepct": null}, "lz": {"ads": 0.0, "sales": 0.0, "adspct": null, "fee": 0.0, "feepct": null}, "fb": {"ads": 18226.100000000002, "sales": 82422.0, "adspct": 22.11314940185873}}}, {"name": "มหาสารคาม", "staff": [{"name": "พี่โช", "sh": {"ads": 18037.11, "sales": 121590.0, "adspct": 14.834369602763386, "fee": 25971.0, "feepct": 21.35948679990131}, "lz": {"ads": 611.43, "sales": 2684.0, "adspct": 22.780551415797316, "fee": null, "feepct": 0.0}, "fb": {"ads": 7886.03, "sales": 5670.0, "adspct": 139.08342151675484}}, {"name": "ปาย", "sh": {"ads": 32100.0, "sales": 221143.0, "adspct": 14.515494499034562, "fee": 53565.0, "feepct": 24.22188357759459}, "lz": {"ads": 6802.13, "sales": 26871.0, "adspct": 25.31401883070969, "fee": null, "feepct": 0.0}, "fb": {"ads": null, "sales": null, "adspct": null}}, {"name": "แนน", "sh": {"ads": 3959.0, "sales": 11942.0, "adspct": 33.151900854128286, "fee": 3429.0, "feepct": 28.71378328588176}, "lz": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "fb": {"ads": 9431.13, "sales": 21140.0, "adspct": 44.612724692526015}}], "total": {"sh": {"ads": 54096.11, "sales": 354675.0, "adspct": 15.252304222175232, "fee": 82965.0, "feepct": 23.391837597800805}, "lz": {"ads": 7413.56, "sales": 29555.0, "adspct": 25.083945186939605, "fee": 0.0, "feepct": 0.0}, "fb": {"ads": 17317.16, "sales": 26810.0, "adspct": 64.59216710182768}}}, {"name": "ส่วนกลาง", "staff": [{"name": "เมลานี", "sh": {"ads": 4280.0, "sales": 18194.0, "adspct": 23.52423876003078, "fee": 4856.0, "feepct": 26.6901176211938}, "lz": {"ads": 6420.0, "sales": 71937.0, "adspct": 8.924475582801618, "fee": 14838.37, "feepct": 20.626895756008732}, "fb": {"ads": 6314.56, "sales": 22048.0, "adspct": 28.640058055152394}}, {"name": "อ๋อมแอ๋ม", "sh": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "lz": {"ads": 3210.0, "sales": 158.48, "adspct": 2025.4921756688543, "fee": 906.44, "feepct": 571.9586067642606}, "fb": {"ads": 11398.3, "sales": 32720.0, "adspct": 34.83588019559902}}, {"name": "โอ(เก้าอี้)", "sh": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "lz": {"ads": null, "sales": null, "adspct": null, "fee": null, "feepct": null}, "fb": {"ads": 6142.67, "sales": 38690.0, "adspct": 15.876634789351254}}], "total": {"sh": {"ads": 4280.0, "sales": 18194.0, "adspct": 23.52423876003078, "fee": 4856.0, "feepct": 26.6901176211938}, "lz": {"ads": 9630.0, "sales": 72095.48, "adspct": 13.357286753621725, "fee": 15744.810000000001, "feepct": 21.838830950289815}, "fb": {"ads": 23855.53, "sales": 93458.0, "adspct": 25.525401784758927}}}];
+const MAY = {"ร้อยเอ็ด": {"target": 2210000, "actual": 1547820, "staff": [{"name": "ทิว", "g": {"sh": [900000, 631804], "lz": [300000, 179498]}}, {"name": "ปุ้กปิ้ก", "g": {"sh": [20000, 18572], "lz": [50000, 34192], "fb": [250000, 112790]}}, {"name": "ขวัญ", "g": {"sh": [100000, 70483], "fb": [120000, 115925]}}, {"name": "แนน", "g": {"sh": [60000, 54094], "lz": [0, 1244], "fb": [80000, 42165]}}, {"name": "โอ", "g": {"sh": [70000, 50837], "lz": [10000, 948], "fb": [100000, 59404]}}, {"name": "อั้ม", "g": {"fb": [150000, 109664]}}]}, "มหาสารคาม": {"target": 675000, "actual": 411040, "staff": [{"name": "โช", "total_target": 200000, "g": {"sh": [null, 121587], "lz": [null, 2684], "fb": [null, 5670]}}, {"name": "ปาย", "total_target": 300000, "g": {"sh": [null, 221143], "lz": [null, 26871]}}, {"name": "แนน", "total_target": 70000, "g": {"sh": [null, 11942], "fb": [null, 21140]}}]}, "อุบล": {"target": 440000, "actual": 369773, "staff": [{"name": "เฟิน", "g": {"sh": [200000, 192764], "fb": [40000, 36350]}}, {"name": "วิว", "g": {"sh": [160000, 112800], "fb": [40000, 12560]}}]}, "ขอนแก่น": {"target": 350000, "actual": 313503, "staff": [{"name": "วาส", "g": {"sh": [100000, 88872], "lz": [0, 2847], "fb": [150000, 115860.6]}, "note": "Lazada ลูกค้ากดสั่งเอง ไม่ได้ยิงแอด"}, {"name": "นุ่น", "g": {"sh": [25000, 39502], "lz": [10000, 1812], "fb": [50000, 43060]}}, {"name": "อ้อม", "g": {"lz": [0, 8939], "fb": [30000, 12610]}}]}, "กาฬสินธุ์": {"target": 1275000, "actual": 1169434, "staff": [{"name": "มีมี่", "g": {"sh": [330000, 291438], "lz": [290000, 234187]}}, {"name": "พริ้ม", "g": {"sh": [240000, 199078], "lz": [100000, 73327], "fb": [30000, 11250]}}, {"name": "จ๋า", "g": {"sh": [140000, 95472], "lz": [50000, 60356], "fb": [15000, 24726]}}, {"name": "นุ๊กเกอร์", "g": {"sh": [50000, 83317], "lz": [20000, 22184], "fb": [10000, 74097]}}]}};
+const NEXTM = [{"branch": "ร้อยเอ็ด", "target": 1705000, "actual": 692530.86}, {"branch": "มหาสารคาม", "target": 430000, "actual": 144699}, {"branch": "อุบล", "target": 550000, "actual": 204890}, {"branch": "ขอนแก่น", "target": 450000, "actual": 103275}, {"branch": "กาฬสินธุ์", "target": 1280000, "actual": 399135}];
+const IMPROVE = {"ร้อยเอ็ด": [["ปุ๊กปิ๊ก", "Shopee และ Lazada เกิน 20%"], ["แนน", "Facebook เกิน 50%"]], "อุบล": [["วิว", "Facebook เกิน 50%"], ["เกรซ", "Lazada เกิน 20%"]], "กาฬสินธุ์": [["พริ้ม", "Lazada เกิน 20% และ Facebook เกิน 50%"]], "ขอนแก่น": [["นุ่น", "Shopee เกิน 20%"], ["อ้อม", "Facebook เกิน 50%"]], "มหาสารคาม": [["ปาย", "Lazada เกิน 20%"], ["แนน", "Shopee เกิน 20%"]], "มุกดาหาร": [["ปลา", "Facebook เกิน 50%"]], "ส่วนกลาง": [["เมลานี", "Shopee เกิน 20%"], ["อ๋อมแอ๋ม", "Lazada เกิน 20%"]]};
+const TH = {sh:20, lz:20, fb:50};
+const PLAT = {sh:'Shopee', lz:'Lazada', fb:'Facebook'};
+const PCOL = {sh:'var(--shopee)', lz:'var(--lazada)', fb:'var(--fb)'};
+const fmt = n => n==null ? '–' : Math.round(n).toLocaleString('en-US');
+const pct = n => n==null ? '–' : n.toFixed(1)+'%';
+
+// ---------- aggregate company + branch totals ----------
+function agg(){
+  let c={sh:{a:0,s:0,f:0},lz:{a:0,s:0,f:0},fb:{a:0,s:0}};
+  DATA.forEach(b=>b.staff.forEach(st=>{
+    ['sh','lz','fb'].forEach(p=>{
+      const d=st[p]; if(!d)return;
+      if(d.ads)c[p].a+=d.ads; if(d.sales)c[p].s+=d.sales;
+      if(p!=='fb'&&d.fee)c[p].f+=d.fee;
+    });
+  }));
+  return c;
+}
+function branchTotals(){
+  return DATA.map(b=>{
+    let t={name:b.name,sh:{a:0,s:0,f:0},lz:{a:0,s:0,f:0},fb:{a:0,s:0}};
+    b.staff.forEach(st=>['sh','lz','fb'].forEach(p=>{
+      const d=st[p]; if(!d)return;
+      if(d.ads)t[p].a+=d.ads; if(d.sales)t[p].s+=d.sales;
+      if(p!=='fb'&&d.fee)t[p].f+=d.fee;
+    }));
+    t.total=t.sh.s+t.lz.s+t.fb.s;
+    return t;
+  });
+}
+function overList(){
+  let o=[];
+  DATA.forEach(b=>b.staff.forEach(st=>['sh','lz','fb'].forEach(p=>{
+    const d=st[p];
+    if(d&&d.sales&&d.sales>0&&d.adspct!=null&&d.adspct>TH[p])
+      o.push({branch:b.name,name:st.name,plat:p,adspct:d.adspct,sales:d.sales});
+  })));
+  return o.sort((a,b)=>b.adspct-a.adspct);
+}
+const LOWSALE=3000; // ยอดต่ำกว่านี้ = ฐานเล็ก % เพี้ยน (ตัดเคสยอดหลักพันต้นๆ ออกจาก "เปลืองจริง")
+// over list enriched with lost-profit (baht) + group
+function overEnriched(){
+  return overList().map(x=>{
+    x.lost=Math.round((x.adspct-TH[x.plat])/100*x.sales);
+    x.grp = x.sales<LOWSALE ? 'low' : 'high';
+    return x;
+  });
+}
+function lostByPlat(){ // sum lost for HIGH-sales group only (real overspend)
+  let l={sh:0,lz:0,fb:0};
+  overEnriched().forEach(x=>{ if(x.grp==='high') l[x.plat]+=x.lost; });
+  return l;
+}
+// staff who pass on every platform they actually run (the "good" list)
+function goodList(){
+  let g=[];
+  DATA.forEach(b=>b.staff.forEach(st=>{
+    let active=[], allPass=true, totalSales=0;
+    ['sh','lz','fb'].forEach(p=>{
+      const d=st[p];
+      if(d&&d.sales&&d.sales>0&&d.adspct!=null){
+        active.push(p); totalSales+=d.sales;
+        if(d.adspct>TH[p]) allPass=false;
+      }
+    });
+    if(active.length && allPass)
+      g.push({branch:b.name,name:st.name,plats:active,sales:totalSales});
+  }));
+  return g.sort((a,b)=>b.sales-a.sales);
+}
+
+// ---------- donut ----------
+function donut(val, limit, color){
+  const r=52, c=2*Math.PI*r;
+  const capped=Math.min(val/ (limit*2),1); // scale: limit*2 = full ring
+  const off=c*(1-capped);
+  const over = val>limit;
+  const stroke = over? 'var(--red)' : color;
+  return `<svg class="ring" viewBox="0 0 120 120">
+    <circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--line)" stroke-width="12"/>
+    <circle cx="60" cy="60" r="${r}" fill="none" stroke="${stroke}" stroke-width="12"
+      stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}"
+      transform="rotate(-90 60 60)"/>
+    <text x="60" y="56" text-anchor="middle" font-family="Space Grotesk" font-weight="700"
+      font-size="22" fill="var(--ink)">${val.toFixed(1)}</text>
+    <text x="60" y="76" text-anchor="middle" font-size="11" fill="var(--mut)">% ต่อยอดขาย</text>
+  </svg>`;
+}
+
+// ---------- SLIDES ----------
+const slides=[];
+
+// 1. cover
+function sCover(){
+  const c=agg();
+  const totalSales=c.sh.s+c.lz.s+c.fb.s;
+  return `<div class="slide-inner cover">
+    <div class="badge"><span class="dot"></span> รายงานประจำเดือน · ทุกสาขา</div>
+    <div class="eyebrow">Monthly Sales Review</div>
+    <h1>สรุปยอดขายและค่าโฆษณา<br>ประจำเดือน พฤษภาคม 2569</h1>
+    <p class="sub">ภาพรวมยอดขาย ค่าธรรมเนียม และค่าโฆษณาของ Shopee · Lazada · Facebook
+    เปรียบเทียบรายสาขาและรายบุคคล พร้อมเกณฑ์ควบคุม % ค่าโฆษณาและแนวทางปรับปรุง</p>
+    <div class="cover-stats">
+      <div class="cover-stat"><div class="v">${fmt(totalSales)}</div><div class="l">ยอดขายรวมทุกแพลตฟอร์ม (บาท)</div></div>
+      <div class="cover-stat"><div class="v">${DATA.length}</div><div class="l">สาขา</div></div>
+      <div class="cover-stat"><div class="v">${DATA.reduce((s,b)=>s+b.staff.length,0)}</div><div class="l">พนักงานดูแลร้าน</div></div>
+    </div>
+  </div>`;
+}
+
+// 2. agenda
+function sAgenda(){
+  const items=[
+    ['01','ยอดขายเทียบเป้า (พฤษภาคม)','แต่ละสาขาทำยอดได้กี่ % ของเป้า แยกรายสาขาและรายคน'],
+    ['02','ภาพรวมบริษัท','ยอดขายรวมและ % ค่าโฆษณาเทียบเกณฑ์ ทั้ง 3 แพลตฟอร์ม'],
+    ['03','เปรียบเทียบรายสาขา','จัดอันดับยอดขายและ % ค่าโฆษณา (พร้อมยอดเงิน Ads)'],
+    ['04','เกณฑ์ % ค่าโฆษณา','Shopee ≤20% · Lazada ≤20% · Facebook ≤50%'],
+    ['05','เจาะรายสาขา','%/ยอดของพนักงานแต่ละคน และคนที่ต้องดูแล'],
+    ['06','ตัวอย่างค่าธรรมเนียม','โครงสร้างค่าธรรมเนียม Shopee และ Lazada'],
+    ['07','แนวทางแก้ไข','วิธีลดค่าโฆษณาและค่าธรรมเนียม'],
+    ['08','เป้าหมายเดือนหน้า','ความคืบหน้ายอดขาย ณ วันที่ 11'],
+    ['09','สิ่งที่ต้องทำต่อ','คนที่ต้องปรับปรุง % ค่าโฆษณา แยกรายสาขา'],
+  ];
+  return `<div class="slide-inner">
+    <div class="eyebrow">Agenda</div>
+    <h2>หัวข้อการประชุมวันนี้</h2>
+    <div class="grid cols-3" style="margin-top:26px">
+    ${items.map(([n,t,d])=>`<div class="card">
+      <div class="num" style="font-size:1.6rem;font-weight:700;color:var(--teal)">${n}</div>
+      <h3 style="margin-top:8px">${t}</h3>
+      <p style="color:var(--mut);font-size:.88rem;margin-top:4px;line-height:1.5">${d}</p>
+    </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// 3. company overview KPI
+function sOverview(){
+  const c=agg();
+  const k=p=>{
+    const d=c[p]; const pc=d.s? d.a/d.s*100:0;
+    const over=pc>TH[p];
+    return `<div class="kpi">
+      <div class="plat"><span class="chip ${p}">${PLAT[p]}</span></div>
+      ${donut(pc, TH[p], PCOL[p])}
+      <div class="big">${over?'<span class="fail">เกินเกณฑ์</span>':'<span class="pass">ผ่านเกณฑ์</span>'} (เกณฑ์ ≤${TH[p]}%)</div>
+      <div class="sales">ยอดขาย ${fmt(d.s)} · ค่าโฆษณา ${fmt(d.a)} บาท</div>
+    </div>`;
+  };
+  return `<div class="slide-inner">
+    <div class="eyebrow">02 · Company Overview</div>
+    <h2>ภาพรวมบริษัท — % ค่าโฆษณาต่อยอดขาย</h2>
+    <p class="sub">ภาพรวมทั้งบริษัทผ่านเกณฑ์ในฝั่ง Shopee และ Lazada แต่ Facebook ยังต้องเฝ้าระวังเป็นพิเศษ</p>
+    <div class="kpi-row" style="margin-top:24px">${k('sh')}${k('lz')}${k('fb')}</div>
+  </div>`;
+}
+
+// 4. branch sales ranking
+function sBranchSales(){
+  const bt=branchTotals().slice().sort((a,b)=>b.total-a.total);
+  const max=Math.max(...bt.map(b=>b.total));
+  const colors=['#0f6e63','#1f8a4c','#3a9bd1','#e08a1e','#c8442b','#7b1fa2','#5a6478','#a0865a'];
+  return `<div class="slide-inner">
+    <div class="eyebrow">03 · Branch Comparison</div>
+    <h2>เปรียบเทียบยอดขายรวมรายสาขา</h2>
+    <p class="sub">ยอดขายรวมทั้ง 3 แพลตฟอร์ม จัดอันดับจากมากไปน้อย (หน่วย: บาท)</p>
+    <div class="rank" style="margin-top:22px">
+    ${bt.map((b,i)=>`<div class="rank-row">
+      <span class="nm">${i+1}. ${b.name}</span>
+      <div class="rbar" style="width:${Math.max(b.total/max*100,8)}%;background:${colors[i%8]}">${fmt(b.total)}</div>
+      <span class="num" style="color:var(--mut);font-size:.8rem">SH ${fmt(b.sh.s)} · LZ ${fmt(b.lz.s)} · FB ${fmt(b.fb.s)}</span>
+    </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// 5. branch ads% comparison table
+function sBranchAds(){
+  const bt=branchTotals();
+  const cell=(d,limit)=>{
+    if(!d.s||d.s<=0) return '<td style="color:var(--mut)">–</td>';
+    const pc=d.a/d.s*100; const over=pc>limit;
+    return `<td><span class="flag ${over?'':'ok'}">${pc.toFixed(1)}%</span>
+      <div class="num" style="color:var(--mut);font-size:.74rem;margin-top:3px">Ads ${fmt(d.a)}</div></td>`;
+  };
+  return `<div class="slide-inner">
+    <div class="eyebrow">03 · Ads % by Branch</div>
+    <h2>% ค่าโฆษณาต่อยอดขาย — รายสาขา</h2>
+    <p class="sub">สีแดง = เกินเกณฑ์ · สีเขียว = ผ่านเกณฑ์ &nbsp;(Shopee ≤20% · Lazada ≤20% · Facebook ≤50%) · ตัวเลขล่าง = ยอดเงินค่าโฆษณา (บาท)</p>
+    <div class="tbl-wrap" style="margin-top:20px">
+    <table><thead><tr><th>สาขา</th><th>Shopee</th><th>Lazada</th><th>Facebook</th><th>ยอดขายรวม</th></tr></thead>
+    <tbody>
+    ${bt.map(b=>`<tr><td><b>${b.name}</b></td>${cell(b.sh,20)}${cell(b.lz,20)}${cell(b.fb,50)}
+      <td class="num">${fmt(b.total)}</td></tr>`).join('')}
+    </tbody></table></div>
+  </div>`;
+}
+
+// 6. threshold rules
+function sRules(){
+  const r=[['sh','Shopee','20%','ค่าคอมมิชชั่น + ค่าบริการ + ค่าธุรกรรม รวมค่าธรรมเนียมพื้นฐาน ~21%'],
+           ['lz','Lazada','20%','ค่าธรรมเนียมการขาย + การชำระเงิน + Premium Package รวม ~21%'],
+           ['fb','Facebook','50%','ไม่มีค่าธรรมเนียมแพลตฟอร์ม แต่พึ่งพาค่าโฆษณาเป็นหลัก']];
+  return `<div class="slide-inner">
+    <div class="eyebrow">04 · The Rule</div>
+    <h2>เกณฑ์ควบคุม % ค่าโฆษณาต่อยอดขาย</h2>
+    <p class="sub">ใครที่ % ค่าโฆษณาเกินเกณฑ์ด้านล่าง ต้องปรับปรุงเพื่อไม่ให้ค่าใช้จ่ายกินกำไร</p>
+    <div class="grid cols-3" style="margin-top:26px">
+    ${r.map(([p,t,lim,desc])=>`<div class="card" style="text-align:center">
+      <span class="chip ${p}">${t}</span>
+      <div class="num" style="font-size:3rem;font-weight:700;margin:16px 0 4px;color:${PCOL[p]}">≤${lim}</div>
+      <div style="font-size:.82rem;color:var(--mut);line-height:1.5">${desc}</div>
+    </div>`).join('')}
+    </div>
+    <p class="sub" style="margin-top:22px">เป้าหมาย: คุมค่าโฆษณาให้ต่ำกว่าเกณฑ์ เพื่อรักษากำไรขั้นต้นให้อยู่ในระดับที่กำหนด</p>
+  </div>`;
+}
+
+// 7. over-threshold people
+function sOver(){
+  const all=overEnriched();
+  const high=all.filter(x=>x.grp==='high');
+  const low=all.filter(x=>x.grp==='low');
+  const rowH=x=>`<tr>
+    <td><b>${x.name}</b></td><td>${x.branch}</td>
+    <td><span class="chip ${x.plat}">${PLAT[x.plat]}</span></td>
+    <td><span class="flag">${x.adspct.toFixed(1)}%</span></td>
+    <td class="num">${fmt(x.sales)}</td>
+    <td class="num" style="color:var(--red);font-weight:700">${fmt(x.lost)}</td></tr>`;
+  const rowL=x=>`<tr>
+    <td><b>${x.name}</b></td><td>${x.branch}</td>
+    <td><span class="chip ${x.plat}">${PLAT[x.plat]}</span></td>
+    <td><span class="flag">${x.adspct.toFixed(1)}%</span></td>
+    <td class="num">${fmt(x.sales)}</td></tr>`;
+  return `<div class="slide-inner">
+    <div class="eyebrow">05 · Action Required</div>
+    <h2>รายชื่อที่ต้องปรับปรุง — แยกเป็น 2 กลุ่ม</h2>
+    <p class="sub">สองกลุ่มนี้ปัญหาคนละแบบ และต้องคุยคนละวิธี — อย่าเหมารวมกัน</p>
+    <div class="grid cols-2" style="margin-top:18px;align-items:start">
+      <div>
+        <h3 style="color:var(--red);margin-bottom:6px">① ยอดสูง — ยิงแอดเปลืองจริง (${high.length} คน)</h3>
+        <p style="color:var(--mut);font-size:.82rem;margin-bottom:10px">โฟกัสกลุ่มนี้ก่อน เพราะเป็นเงินที่หายไปจริง — ช่อง "เสีย" คือกำไรที่หายต่อเดือน (บาท)</p>
+        <div class="tbl-wrap" style="max-height:46vh;overflow:auto">
+        <table><thead><tr><th>พนักงาน</th><th>สาขา</th><th>แพลตฟอร์ม</th><th>%</th><th>ยอดขาย</th><th>เสีย</th></tr></thead>
+        <tbody>${high.map(rowH).join('')}</tbody></table></div>
+      </div>
+      <div>
+        <h3 style="color:var(--amber);margin-bottom:6px">② ยอดต่ำ — ฐานเล็ก % เพี้ยน (${low.length} คน)</h3>
+        <p style="color:var(--mut);font-size:.82rem;margin-bottom:10px">% สูงเพราะยอดขายยังน้อยมาก (ต่ำกว่า 3,000 บาท) ไม่ใช่ยิงแอดเกินจริง — โจทย์คือ "ทำยอดให้ขึ้น" ไม่ใช่ตัดงบแอด</p>
+        <div class="tbl-wrap">
+        <table><thead><tr><th>พนักงาน</th><th>สาขา</th><th>แพลตฟอร์ม</th><th>%</th><th>ยอดขาย</th></tr></thead>
+        <tbody>${low.map(rowL).join('')}</tbody></table></div>
+        <div class="tip" style="margin-top:14px;border-left-color:var(--amber)">
+          <div class="ic">!</div><div><h4>ข้อควรระวังตอนประชุม</h4>
+          <p>เคสอย่าง อ๋อมแอ๋ม (LZ 2025%) หรือ ตุ๊กตา (FB 395%) มาจากยอดขายแค่หลักร้อย ทำให้ % พุ่ง — ไม่ได้แปลว่าใช้งบเกินมหาศาล</p></div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// 6. branch deep-dive (one per branch)
+function sBranch(b){
+  const order=['sh','lz','fb'];
+  // branch ads% summary
+  let s={sh:{a:0,sl:0},lz:{a:0,sl:0},fb:{a:0,sl:0}};
+  b.staff.forEach(st=>order.forEach(p=>{const d=st[p];if(d){if(d.ads)s[p].a+=d.ads;if(d.sales)s[p].sl+=d.sales;}}));
+  const badge=p=>{
+    if(!s[p].sl) return `<span class="chip ${p}" style="opacity:.4">${PLAT[p]} –</span>`;
+    const pc=s[p].a/s[p].sl*100, over=pc>TH[p];
+    return `<span class="chip ${p}">${PLAT[p]} ${pc.toFixed(1)}%</span> <span class="flag ${over?'':'ok'}" style="margin-left:4px">${over?'เกิน':'ผ่าน'}</span>`;
+  };
+  const totalSales=s.sh.sl+s.lz.sl+s.fb.sl;
+  // staff rows
+  const cell=(d,lim)=>{
+    if(!d||!d.sales||d.sales<=0) return '<td style="color:var(--mut)">–</td>';
+    const over=d.adspct!=null&&d.adspct>lim;
+    return `<td><span class="flag ${over?'':'ok'}">${d.adspct.toFixed(1)}%</span>
+      <span class="num" style="color:var(--mut);font-size:.78rem">${fmt(d.sales)}</span>
+      <div class="num" style="color:var(--mut);font-size:.72rem;margin-top:2px">Ads ${fmt(d.ads)}</div></td>`;
+  };
+  const watch=b.staff.filter(st=>order.some(p=>{const d=st[p];return d&&d.sales>0&&d.adspct>TH[p];})).map(st=>st.name);
+  return `<div class="slide-inner">
+    <div class="eyebrow">05 · Branch Focus</div>
+    <h2>${b.name==='ส่วนกลาง'?'ส่วนกลาง':'สาขา'+b.name}</h2>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0 4px">
+      ${badge('sh')} ${badge('lz')} ${badge('fb')}
+      <span style="margin-left:auto;color:var(--mut)">ยอดขายรวม <b class="num" style="color:var(--ink)">${fmt(totalSales)}</b> บาท</span>
+    </div>
+    <div class="tbl-wrap" style="margin-top:14px;max-height:46vh;overflow:auto">
+    <table><thead><tr><th>พนักงาน</th><th>Shopee (%/ยอด/Ads)</th><th>Lazada (%/ยอด/Ads)</th><th>Facebook (%/ยอด/Ads)</th></tr></thead>
+    <tbody>
+    ${b.staff.map(st=>`<tr><td><b>${st.name}</b></td>${cell(st.sh,20)}${cell(st.lz,20)}${cell(st.fb,50)}</tr>`).join('')}
+    </tbody></table></div>
+    <p class="sub" style="margin-top:14px">${watch.length? '🔎 ต้องดูแลเป็นพิเศษ: <b style="color:var(--red)">'+watch.join(', ')+'</b>' : '✅ ทั้งสาขาอยู่ในเกณฑ์ — ทำได้ดีมาก'}</p>
+  </div>`;
+}
+
+// 8. fee example Lazada
+function sFeeLZ(){
+  return `<div class="slide-inner">
+    <div class="eyebrow">06 · Example · Lazada</div>
+    <h2>ตัวอย่างโครงสร้างค่าธรรมเนียม — Lazada</h2>
+    <p class="sub">สมมติยอดขาย 10,000 บาท · ต้นทุนสินค้า 44% · ค่าโฆษณา 20%</p>
+    <div class="grid cols-2" style="margin-top:20px;align-items:start">
+      <div class="fee-card">
+        <h3 style="margin-bottom:8px"><span class="chip lz">Lazada</span> ค่าธรรมเนียม</h3>
+        <div class="fee-line"><span>ค่าธรรมเนียมการขายสินค้า</span><span class="pct">12%</span></div>
+        <div class="fee-line"><span>ค่าธรรมเนียมการชำระเงิน</span><span class="pct">3.21%</span></div>
+        <div class="fee-line"><span>Premium Package (โปรโมชั่น)</span><span class="pct">5.86%</span></div>
+        <div class="fee-total"><span>ค่าธรรมเนียมพื้นฐานรวม</span><span class="num">~21%</span></div>
+      </div>
+      <div class="fee-card">
+        <h3 style="margin-bottom:12px">การคำนวณกำไรจากยอดขาย 10,000 บาท</h3>
+        <div class="waterfall">
+          <div class="wf"><span class="lbl">ยอดขาย</span><div class="track"><div class="fill" style="width:100%;background:var(--teal)">10,000</div></div></div>
+          <div class="wf"><span class="lbl">– ต้นทุน 44%</span><div class="track"><div class="fill" style="width:44%;background:#5a6478">4,400</div></div></div>
+          <div class="wf"><span class="lbl">– ค่าโฆษณา 20%</span><div class="track"><div class="fill" style="width:20%;background:var(--amber)">2,000</div></div></div>
+          <div class="wf"><span class="lbl">– ค่าธรรมเนียม 21%</span><div class="track"><div class="fill" style="width:21%;background:var(--lazada)">2,100</div></div></div>
+          <div class="wf"><span class="lbl">= กำไร 15%</span><div class="track"><div class="fill" style="width:15%;background:var(--green)">1,500</div></div></div>
+        </div>
+        <div class="fee-total"><span>กำไรสุทธิโดยประมาณ</span><span class="num pass">1,500 บาท</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// 9. fee example Shopee
+function sFeeSH(){
+  return `<div class="slide-inner">
+    <div class="eyebrow">06 · Example · Shopee</div>
+    <h2>ตัวอย่างโครงสร้างค่าธรรมเนียม — Shopee</h2>
+    <p class="sub">สมมติยอดขาย 10,000 บาท · ต้นทุนสินค้า 44% · ค่าโฆษณา 20%</p>
+    <div class="grid cols-2" style="margin-top:20px;align-items:start">
+      <div class="fee-card">
+        <h3 style="margin-bottom:8px"><span class="chip sh">Shopee</span> ค่าธรรมเนียม</h3>
+        <div class="fee-line"><span>ค่าคอมมิชชั่น</span><span class="pct">10%</span></div>
+        <div class="fee-line"><span>ค่าบริการ</span><span class="pct">8.50%</span></div>
+        <div class="fee-line"><span>ค่าธุรกรรมการชำระเงิน</span><span class="pct">3.30%</span></div>
+        <div class="fee-total"><span>ค่าธรรมเนียมพื้นฐานรวม</span><span class="num">~21%</span></div>
+      </div>
+      <div class="fee-card">
+        <h3 style="margin-bottom:12px">การคำนวณกำไรจากยอดขาย 10,000 บาท</h3>
+        <div class="waterfall">
+          <div class="wf"><span class="lbl">ยอดขาย</span><div class="track"><div class="fill" style="width:100%;background:var(--teal)">10,000</div></div></div>
+          <div class="wf"><span class="lbl">– ต้นทุน 44%</span><div class="track"><div class="fill" style="width:44%;background:#5a6478">4,400</div></div></div>
+          <div class="wf"><span class="lbl">– ค่าโฆษณา 20%</span><div class="track"><div class="fill" style="width:20%;background:var(--amber)">2,000</div></div></div>
+          <div class="wf"><span class="lbl">– ค่าธรรมเนียม 21%</span><div class="track"><div class="fill" style="width:21%;background:var(--shopee)">2,100</div></div></div>
+          <div class="wf"><span class="lbl">= กำไร 15%</span><div class="track"><div class="fill" style="width:15%;background:var(--green)">1,500</div></div></div>
+        </div>
+        <div class="fee-total"><span>กำไรสุทธิโดยประมาณ</span><span class="num pass">1,500 บาท</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+// 10. solutions
+function sFix(){
+  const ads=[
+    ['ยิงแอดสินค้าฮีโร่','เน้นยิงแอดที่สินค้าฮีโร่ที่ขายดี หากเป็นร้านใหม่ยังไม่มีสินค้าฮีโร่ ให้สร้างรีวิวเริ่มต้นก่อนค่อยเริ่มยิงแอด'],
+    ['ปรับโฆษณาตามช่วงเวลา','เปิดโฆษณาช่วงที่ลูกค้าซื้อจริง ลดงบช่วงที่ยอดต่ำ'],
+    ['ปรับปรุงหน้าร้าน/รูปสินค้า','รูปและรายละเอียดที่ดีช่วยเพิ่ม Conversion ทำให้ค่าโฆษณาต่อยอดขายลดลง'],
+    ['ใช้โฆษณาแบบ Auto อย่างมีวินัย','ตั้งงบและ Bid ให้สอดคล้องกับกำไร ไม่ปล่อยให้ระบบใช้งบเกิน'],
+  ];
+  const fee=[
+    ['เลือกเข้าร่วมโปรแกรม/แคมเปญเท่าที่จำเป็น','ตัดโปรแกรมที่ไม่จำเป็นออก เลือกเข้าเฉพาะแคมเปญที่ค่าธรรมเนียมไม่สูง หรือเข้าร่วมบางแคมเปญเท่านั้น'],
+    ['ตั้งราคาให้ครอบคลุมค่าธรรมเนียม','คำนวณราคาขายโดยรวมค่าธรรมเนียม ~21% ไว้ตั้งแต่ต้น'],
+    ['ตรวจสอบคูปองส่วนลดร้านค้า','การตั้งคูปองส่วนลดร้านค้าทำให้ค่าธรรมเนียมสูงขึ้นกว่าปกติ ควรคุมส่วนลดให้อยู่ที่ราว 1%'],
+    ['ลดการคืนเงิน/คืนสินค้า','แพลตฟอร์มนำยอดคืนสินค้ามาคิดเป็นค่าธรรมเนียมด้วย ยิ่งคืนมากค่าธรรมเนียมยิ่งสูง ควรลดสาเหตุการคืน เช่น สินค้าตรงปก แพ็กดี ระบุรายละเอียดชัดเจน'],
+  ];
+  const col=(title,arr,c)=>`<div>
+    <h3 style="margin-bottom:14px;color:${c}">${title}</h3>
+    <div style="display:flex;flex-direction:column;gap:12px">
+    ${arr.map((x,i)=>`<div class="tip" style="border-left-color:${c}">
+      <div class="ic">${i+1}</div><div><h4>${x[0]}</h4><p>${x[1]}</p></div></div>`).join('')}
+    </div></div>`;
+  return `<div class="slide-inner">
+    <div class="eyebrow">07 · Solutions</div>
+    <h2>แนวทางลดค่าโฆษณาและค่าธรรมเนียม</h2>
+    <div class="grid cols-2" style="margin-top:20px;align-items:start">
+      ${col('ลดค่าโฆษณา (Ads)',ads,'var(--amber)')}
+      ${col('ลดค่าธรรมเนียม (Fee)',fee,'var(--teal)')}
+    </div>
+  </div>`;
+}
+
+// X. lost profit
+function sLost(){
+  const l=lostByPlat();
+  const total=l.sh+l.lz+l.fb;
+  const top=overEnriched().filter(x=>x.grp==='high').sort((a,b)=>b.lost-a.lost).slice(0,6);
+  const maxL=Math.max(...top.map(x=>x.lost));
+  const card=(p,v)=>`<div class="card" style="text-align:center">
+    <span class="chip ${p}">${PLAT[p]}</span>
+    <div class="num" style="font-size:2rem;font-weight:700;margin:12px 0 2px;color:var(--red)">${fmt(v)}</div>
+    <div style="color:var(--mut);font-size:.8rem">บาท/เดือน</div></div>`;
+  return `<div class="slide-inner">
+    <div class="eyebrow">03 · The Real Cost</div>
+    <h2>กำไรที่หายไปจากการยิงแอดเกินเกณฑ์</h2>
+    <p class="sub">นับเฉพาะ "ส่วนที่เกินเกณฑ์" ของคนที่ยอดขายสูง = เงินที่หายไปจริงในเดือนเดียว
+    (ยังไม่รวมกลุ่มยอดต่ำที่ % เพี้ยนเพราะฐานเล็ก)</p>
+    <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:22px">
+      <div class="card" style="text-align:center;padding:28px 34px;border:2px solid var(--red)">
+        <div style="color:var(--mut);font-size:.85rem">รวมทั้งบริษัท</div>
+        <div class="num" style="font-size:3.2rem;font-weight:700;color:var(--red);line-height:1.1">${fmt(total)}</div>
+        <div style="color:var(--mut);font-size:.85rem">บาท / เดือน</div>
+      </div>
+      <div class="grid cols-3" style="flex:1;min-width:280px">
+        ${card('sh',l.sh)}${card('lz',l.lz)}${card('fb',l.fb)}
+      </div>
+    </div>
+    <h3 style="margin:24px 0 12px">6 อันดับที่เสียกำไรมากที่สุด (บาท/เดือน)</h3>
+    <div class="rank">
+    ${top.map(x=>`<div class="rank-row">
+      <span class="nm">${x.name} · ${x.branch}</span>
+      <div class="rbar" style="width:${Math.max(x.lost/maxL*100,12)}%;background:var(--red)">${fmt(x.lost)}</div>
+      <span class="num" style="color:var(--mut);font-size:.8rem">${PLAT[x.plat]} ${x.adspct.toFixed(0)}%</span>
+    </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// X. targets — next month progress (as of day 11)
+function sTargets(){
+  const rows=NEXTM.map(n=>({...n,pc:n.actual/n.target*100}));
+  return `<div class="slide-inner">
+    <div class="eyebrow">Next Month</div>
+    <h2>เป้าหมายเดือนหน้า — ความคืบหน้า ณ วันที่ 11</h2>
+    <p class="sub">แต่ละสาขาทำยอดได้กี่ % ของเป้าเดือนนี้แล้ว (ข้อมูลถึงวันที่ 11) — ยังเหลือเวลาอีกครึ่งเดือนกว่า</p>
+    <div style="margin-top:24px">
+    ${rows.map(r=>`<div class="tgt" style="margin:14px 0">
+      <span class="nm">${r.branch}</span>
+      <div class="track"><div class="fill" style="width:${Math.min(r.pc,100)}%;background:${tgtColor(r.pc)}">${r.pc.toFixed(1)}%</div></div>
+      <span class="meta">ทำได้ <b>${fmt(r.actual)}</b> / เป้า <b>${fmt(r.target)}</b></span>
+    </div>`).join('')}
+    </div>
+    <p class="sub" style="margin-top:18px">ช่วงนี้อยู่ที่ราว 1 ใน 3 ของเดือน — สาขาที่ % ยังต่ำควรเร่งทำยอดในครึ่งหลังของเดือน</p>
+  </div>`;
+}
+
+// closing — improvement list by branch
+function sClose(){
+  const entries=Object.entries(IMPROVE);
+  const total=entries.reduce((s,[,arr])=>s+arr.length,0);
+  return `<div class="slide-inner">
+    <div class="eyebrow">Next Step</div>
+    <h2>สรุปและสิ่งที่ต้องทำต่อ — คนที่ต้องปรับปรุง (รายสาขา)</h2>
+    <p class="sub">รวม ${total} คนที่ % ค่าโฆษณาเกินเกณฑ์ ตั้งเป้าดึงกลับเข้าเกณฑ์ภายในเดือนถัดไป (Shopee ≤20% · Lazada ≤20% · Facebook ≤50%)</p>
+    <div class="grid cols-3" style="margin-top:18px;align-items:start">
+    ${entries.map(([b,arr])=>`<div class="card" style="padding:16px 18px">
+      <h3 style="font-size:1rem;color:var(--teal);margin-bottom:10px">${b==='ส่วนกลาง'?'ส่วนกลาง':'สาขา'+b}</h3>
+      <div style="display:flex;flex-direction:column;gap:9px">
+      ${arr.map(([nm,what])=>`<div style="display:flex;gap:8px;align-items:flex-start">
+        <span style="color:var(--red);font-weight:700;flex:none">•</span>
+        <div><b style="font-size:.92rem">${nm}</b>
+        <div style="color:var(--mut);font-size:.8rem;line-height:1.4">${what}</div></div>
+      </div>`).join('')}
+      </div>
+    </div>`).join('')}
+    </div>
+    <p class="sub" style="margin-top:18px;font-weight:600;color:var(--ink)">ขอบคุณทุกสาขาสำหรับความร่วมมือ 🙌</p>
+  </div>`;
+}
+
+// ============ SECTION 1: ยอดขายเทียบเป้า (พฤษภาคม) ============
+const PNAME={sh:'Shopee',lz:'Lazada',fb:'Facebook'};
+function tgtColor(pc){ return pc>=85?'var(--green)':pc>=60?'var(--amber)':'var(--red)'; }
+
+// 1A. section intro — all branches overview
+function sMayIntro(){
+  const rows=Object.entries(MAY).map(([b,d])=>({b,...d,pc:d.actual/d.target*100}))
+    .sort((a,b)=>b.pc-a.pc);
+  return `<div class="slide-inner">
+    <div class="eyebrow">01 · Sales vs Target · พฤษภาคม</div>
+    <h2>ยอดขายเทียบเป้าหมาย — ภาพรวมรายสาขา</h2>
+    <p class="sub">แต่ละสาขาทำยอดได้กี่ % ของเป้าที่ตั้งไว้ในเดือนพฤษภาคม (รายละเอียดรายคนอยู่หน้าถัดไป)</p>
+    <div style="margin-top:22px">
+    ${rows.map(r=>`<div class="tgt">
+      <span class="nm">${r.b}</span>
+      <div class="track"><div class="fill" style="width:${Math.min(r.pc,100)}%;background:${tgtColor(r.pc)}">${r.pc.toFixed(1)}%</div></div>
+      <span class="meta">ทำได้ <b>${fmt(r.actual)}</b> / เป้า <b>${fmt(r.target)}</b></span>
+    </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+// 1B. one slide per branch — staff target vs actual
+function sMayBranch(bname){
+  const d=MAY[bname];
+  const pc=d.actual/d.target*100;
+  // staff rows: each platform a mini bar
+  const platRow=(st)=>{
+    const order=['sh','lz','fb'].filter(p=>st.g&&st.g[p]);
+    const cells=order.map(p=>{
+      const [tg,ac]=st.g[p];
+      const acN = ac==null?0:ac;
+      const has = tg!=null && tg>0;
+      const ppc = has? acN/tg*100 : null;
+      const col = ppc==null?'var(--mut)':tgtColor(ppc);
+      const barW = ppc==null? (acN>0?100:0) : Math.min(ppc,100);
+      return `<div style="margin:5px 0">
+        <div style="display:flex;justify-content:space-between;font-size:.78rem;margin-bottom:2px">
+          <span><span class="chip ${p}" style="font-size:.62rem;padding:1px 7px">${PNAME[p]}</span></span>
+          <span class="num" style="color:var(--mut)">ทำได้ ${fmt(ac)}${has?' / เป้า '+fmt(tg):''} ${ppc!=null?'· <b style="color:'+col+'">'+ppc.toFixed(0)+'%</b>':''}</span>
+        </div>
+        <div style="height:10px;background:#f0ede4;border-radius:5px;overflow:hidden">
+          <div style="height:100%;width:${barW}%;background:${col};border-radius:5px"></div>
+        </div>
+      </div>`;
+    }).join('');
+    const tt = st.total_target? `<span class="num" style="color:var(--mut);font-size:.8rem">เป้ารวม ${fmt(st.total_target)}</span>`:'';
+    return `<div class="card" style="padding:16px 18px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px">
+        <h3 style="font-size:1.02rem">${st.name}</h3>${tt}
+      </div>
+      ${cells}
+      ${st.note? '<p style="color:var(--mut);font-size:.75rem;margin-top:8px;font-style:italic">* '+st.note+'</p>':''}
+    </div>`;
+  };
+  const n=d.staff.length;
+  const colClass = n<=2?'cols-2':'cols-3';
+  return `<div class="slide-inner">
+    <div class="eyebrow">01 · Sales vs Target · ${bname}</div>
+    <h2>สาขา${bname} — ยอดขายเทียบเป้า (พฤษภาคม)</h2>
+    <div class="hero-tgt" style="margin-top:14px">
+      <div style="text-align:center;flex:none">
+        <div class="bigpct" style="font-size:2.6rem;color:${tgtColor(pc)}">${pc.toFixed(1)}%</div>
+        <div style="color:var(--mut);font-size:.78rem">ของเป้า</div>
+      </div>
+      <div class="track"><div class="fill" style="width:${Math.min(pc,100)}%;background:${tgtColor(pc)}">${fmt(d.actual)} บาท</div></div>
+      <div style="flex:none;text-align:right">
+        <div style="color:var(--mut);font-size:.8rem">เป้าหมาย</div>
+        <div class="num" style="font-weight:700;font-size:1.15rem">${fmt(d.target)}</div>
+      </div>
+    </div>
+    <div class="grid ${colClass}" style="margin-top:16px;align-items:start">
+      ${d.staff.map(platRow).join('')}
+    </div>
+  </div>`;
+}
+
+slides.push(sCover, sAgenda, sMayIntro);
+Object.keys(MAY).forEach(b=> slides.push(()=>sMayBranch(b)));
+slides.push(sOverview, sBranchSales, sBranchAds, sRules);
+DATA.forEach(b=> slides.push(()=>sBranch(b)));
+slides.push(sFeeLZ, sFeeSH, sFix, sTargets, sClose);
+
+// ---------- render ----------
+const deck=document.getElementById('deck');
+slides.forEach((fn,i)=>{
+  const el=document.createElement('section');
+  el.className='slide'+(i===0?' active':'');
+  el.innerHTML=fn();
+  deck.appendChild(el);
+});
+const els=[...document.querySelectorAll('.slide')];
+let idx=0;
+document.getElementById('tot').textContent=els.length;
+// dots
+const dots=document.getElementById('dots');
+els.forEach((_,i)=>{const s=document.createElement('span');if(i===0)s.className='on';
+  s.onclick=()=>go(i);dots.appendChild(s);});
+const dotEls=[...dots.children];
+
+function go(n){
+  n=Math.max(0,Math.min(els.length-1,n));
+  els[idx].classList.remove('active');
+  dotEls[idx].classList.remove('on');
+  idx=n;
+  els[idx].classList.add('active');
+  dotEls[idx].classList.add('on');
+  document.getElementById('cur').textContent=idx+1;
+  document.getElementById('sno').textContent=(idx+1)+' / '+els.length;
+  document.getElementById('prog').style.width=((idx+1)/els.length*100)+'%';
+  els[idx].scrollTop=0;
+}
+document.getElementById('next').onclick=()=>go(idx+1);
+document.getElementById('prev').onclick=()=>go(idx-1);
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' '||e.key==='PageDown'){e.preventDefault();go(idx+1)}
+  if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(idx-1)}
+  if(e.key==='Home')go(0); if(e.key==='End')go(els.length-1);
+});
+// click to advance (ignore clicks on nav/dots/links/scroll)
+deck.addEventListener('click',e=>{
+  if(e.target.closest('.nav,.dots,a,button,table'))return;
+  const x=e.clientX, w=window.innerWidth;
+  if(x>w*0.62)go(idx+1); else if(x<w*0.38)go(idx-1);
+});
+go(0);
+</script>
+</body>
+</html>
